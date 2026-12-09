@@ -48,21 +48,21 @@ def hw(a):
 
 
 class SiteSettingsAfterB4(unittest.TestCase):
-    PIN = {'juniper_srx': {'auto_upgrade': {'enabled': True, 'custom_versions': {'SRX400': '25.4X300-D30.3'}}}}
+    PIN = {'juniper_srx': {'auto_upgrade': {'enabled': True, 'custom_versions': {'SRX400': '25.4X300-D30.4'}}}}
 
     def test_pin_before_b4_is_a_b4_problem_not_a_precondition(self):
         got = B.check_site_settings({}, self.PIN, None)
         self.assertEqual(qs(got), [('reask', 'B4')])
-        self.assertIn('25.4X300-D30.3', got[0]['msg'])
+        self.assertIn('25.4X300-D30.4', got[0]['msg'])
 
     def test_pin_judged_with_the_release(self):
-        self.assertEqual(B.check_site_settings({}, self.PIN, '25.4X300-D30.3-EVO'), [])
+        self.assertEqual(B.check_site_settings({}, self.PIN, '25.4X300-D30.4-EVO'), [])
         self.assertEqual(qs(B.check_site_settings({}, self.PIN, '25.4X300-D30.5')), [('precondition', 'B1')])
 
     def test_unpinned_auto_upgrade_is_a_precondition_before_and_after_b4(self):
         on = {'juniper_srx': {'auto_upgrade': {'enabled': True}}}
         self.assertEqual(qs(B.check_site_settings(on, {}, None)), [('precondition', 'B1')])
-        self.assertEqual(qs(B.check_site_settings(on, {}, '25.4X300-D30.3')), [('precondition', 'B1')])
+        self.assertEqual(qs(B.check_site_settings(on, {}, '25.4X300-D30.4')), [('precondition', 'B1')])
 
 
 class UnknownWanRange(unittest.TestCase):
@@ -107,18 +107,20 @@ class UnknownWanRange(unittest.TestCase):
 
 class ReleaseRule(unittest.TestCase):
     def test_proven_release_builds(self):
-        for r in ('25.4X300-D30.3', '25.4X300-D30.3-EVO'):
+        self.assertEqual(B.RELEASE_BASE, '25.4X300-D30.4')
+        for r in ('25.4X300-D30.4', '25.4X300-D30.4-EVO'):
             self.assertEqual(B.check_B4(r, 'yes'), [], r)
 
     def test_older_d30_releases_stop(self):
-        for r in ('25.4X300-D30.2-EVO', '25.4X300-D30.1', '25.4X300-D30'):
+        below = '25.4X300-D30.%d-EVO' % (B.release_rank(B.RELEASE_BASE)[1] - 1)    # the release just before the base
+        for r in (below, '25.4X300-D30.2-EVO', '25.4X300-D30.1', '25.4X300-D30'):
             got = B.check_B4(r, 'yes')
             self.assertEqual(qs(got), [('stop', 'B4')], r)
-            self.assertIn('older than 25.4X300-D30.3', got[0]['msg'])
-            self.assertIn('Install 25.4X300-D30.3', got[0]['msg'])
+            self.assertIn('older than 25.4X300-D30.4', got[0]['msg'])
+            self.assertIn('Install 25.4X300-D30.4', got[0]['msg'])
 
     def test_later_release_builds_with_hardware_validation_pending(self):
-        for r in ('25.4X300-D30.4', '25.4X300-D31.1-EVO', '25.4X300-D40.2'):
+        for r in ('25.4X300-D30.5', '25.4X300-D31.1-EVO', '25.4X300-D40.2'):
             self.assertEqual(B.check_B4(r, 'yes'), [], r)
             a = fixture()
             a['release'] = r
@@ -148,7 +150,7 @@ class HardwareStatus(unittest.TestCase):
         md = B.render_plan_md(p['derived'], p)
         self.assertIn('## Reference design', md)
         self.assertIn('Your answers use only the proven structure', md)
-        self.assertIn('25.4X300-D30.3', md)
+        self.assertIn('25.4X300-D30.4', md)
 
     def test_second_hardware_run_forms_list_nothing(self):
         # the second hardware run: four networks, HA link ge-0/0/5 and transit link ge-0/0/4 on both nodes
@@ -245,12 +247,21 @@ class TextStatements(unittest.TestCase):
             if not t:
                 continue
             self.assertIn('roven on hardware', t)
-            self.assertIn('25.4X300-D30.3', t)
+            self.assertIn('25.4X300-D30.4', t)
             for w in ('hardware-proven', 'validation pending', 'mock'):
                 self.assertNotIn(w, t)
-        self.assertIn('25.4X300-D30.3: build (proven)', self.IN)
-        self.assertIn('A D30 release older than D30.3: stop', self.IN)
+        self.assertIn('25.4X300-D30.4: build (the release of the reference design)', self.IN)
+        self.assertIn('A D30 release older than D30.4: stop', self.IN)
         self.assertNotIn('D30.2', self.IN)
+
+    def test_inventory_push_and_write_wording(self):
+        msg = B.check_B_inventory(None, {})[0]['msg']
+        self.assertIn('claim it into this org and assign it to the branch site', msg)
+        self.assertIn('returns `(http_status, raw response)`', self.API)
+        self.assertNotIn('returns the raw response', self.API)
+        self.assertIn('at least 11 minutes have passed since its push GW_DISCONNECTED', self.SK)
+        self.assertNotIn('the next netconf commit by root', self.SK)
+        self.assertIn('No Major alarm', self.SK)
 
     # sha256 prefixes of the words the public text never uses (agent product names, test-setting words, UK spelling),
     # kept as hashes so that this file does not spell them either

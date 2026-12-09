@@ -16,7 +16,7 @@
     "timezone": "<filled by the agent>",
     "gatewaytemplate_id": null
   },
-  "release": "25.4X300-D30.3-EVO",
+  "release": "25.4X300-D30.4-EVO",
   "profiles_method": "api",
   "nodes": {
     "1": {

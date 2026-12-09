@@ -401,11 +401,11 @@ class OrgChecksTests(unittest.TestCase):
         self.assertIn('mnha_config, vrf_config', got[0]['msg'])
 
     def test_site_settings(self):
-        rel = '25.4X300-D30.3-EVO'
+        rel = '25.4X300-D30.4-EVO'
         self.assertEqual(B.check_site_settings({}, {}, rel), [])
         on = {'juniper_srx': {'auto_upgrade': {'enabled': True}}}
         self.assertEqual(qs(B.check_site_settings(on, {}, rel)), [('precondition', 'B1')])
-        pinned = {'juniper_srx': {'auto_upgrade': {'enabled': True, 'custom_versions': {'SRX400': '25.4X300-D30.3'}}}}
+        pinned = {'juniper_srx': {'auto_upgrade': {'enabled': True, 'custom_versions': {'SRX400': '25.4X300-D30.4'}}}}
         self.assertEqual(B.check_site_settings(on, pinned, rel), [])               # the site value wins
         self.assertEqual(B.check_site_settings({}, {'juniper_srx': {'auto_upgrade': {'enabled': False}}}, rel), [])
         self.assertEqual(B.check_site_settings({}, {'gateway_mgmt': {'config_revert_timer': 10}}, rel), [])

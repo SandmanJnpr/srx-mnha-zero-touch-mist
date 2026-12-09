@@ -94,7 +94,7 @@ LEASE_MAX_SECONDS = 780   # W4: a held ISP lease of at most 13 minutes keeps nod
 LEASE_PROVEN_SECONDS = 600   # the held lease the reference pair ran
 SECURITY_SERVICE_NAMES = {'idp': 'IDP', 'appid': 'AppID', 'secintel': 'SecIntel', 'geoip': 'GeoIP',
                           'url-filtering': 'URL filtering'}
-RELEASE_BASE = '25.4X300-D30.3'   # the release the reference design is proven on (B4)
+RELEASE_BASE = '25.4X300-D30.4'   # the release of the reference design (B4)
 RELEASE_RE = re.compile(r'^25\.4X300-D(\d+)(\.\d+)?$')
 FACTORY_GE3_TEXT = '192.168.2.0/24'
 IPV6_SOURCES = ('none', 'isp1', 'isp2', 'both')
@@ -540,8 +540,8 @@ def release_rank(r):
 
 
 def release_proven(r):
-    """True for the release the reference design is proven on (25.4X300-D30.3); a later 25.4X300 release builds beyond
-    the reference design (hardware_status())."""
+    """True for the release of the reference design (25.4X300-D30.4); a later 25.4X300 release builds beyond the
+    reference design (hardware_status()); an older one stops (check_B4())."""
     return release_rank(r) == release_rank(RELEASE_BASE)
 
 
@@ -560,7 +560,7 @@ def check_B4(release, factory_default):
         errs.append(S('B4', '%s has no MNHA DHCP (managed-services dhcp and Active Leasequery arrive in D30). '
                       'Install %s on the console before shipping' % (r, RELEASE_BASE)))
     elif release_rank(r) < release_rank(RELEASE_BASE):
-        errs.append(S('B4', '%s is older than %s, the release this design runs on. Install %s on the console before '
+        errs.append(S('B4', '%s is older than %s, the release of this design. Install %s on the console before '
                       'shipping' % (r, RELEASE_BASE, RELEASE_BASE)))
     if factory_default == 'no':
         errs.append(C('B4', 'on the console, with only the console cable connected, run request system zeroize '
@@ -869,9 +869,8 @@ def check_V(isps, allow_documentation=False):
                               'delegates' % (n, net)))
         st = i.get('prefix_stable')
         if st == 'no':
-            errs.append(S('V3', 'ISP %s may change the delegated prefix. On 25.4X300-D30.3 the dynamic form '
-                          '(update-router-advertisement) fails (at most 3 interfaces, no route to the /64s), so the '
-                          'LAN /64s are static lines. Choose: IPv4 only for now, or static /64s from today\'s prefix '
+            errs.append(S('V3', 'ISP %s may change the delegated prefix. In this design the LAN /64s are static '
+                          'lines. Choose: IPv4 only for now, or static /64s from today\'s prefix '
                           'and you update the profiles when the ISP changes it (answer accept-manual-update)' % n))
         elif st not in ('yes', 'accept-manual-update'):
             errs.append(R('V3', 'ISP %s: does the delegated prefix stay the same (yes / no / accept-manual-update)?' % n))
@@ -1835,7 +1834,7 @@ def derive(answers):
     return d
 
 
-PROVEN_TEXT = ('the reference design of the paper on an SRX400 pair, Junos OS Evolved %s: both nodes from factory '
+PROVEN_TEXT = ('the reference design of the paper on an SRX400 pair: both nodes from factory '
                'default to their Hub Profiles with nothing typed, MNHA formed, and the verification of paper section 6 '
                'passed. Its structure: six networks, one untagged; per-network ISP preference on both ISPs; DHCP from '
                'the firewalls on every network; a hub on one path of a hub-and-spoke VPN with one overlay network; '
@@ -1843,8 +1842,8 @@ PROVEN_TEXT = ('the reference design of the paper on an SRX400 pair, Junos OS Ev
                'one-port LACP LAN on ge-0/0/3, HA link ge-0/0/4, transit link ge-0/0/5); ISP leases held for 10 '
                'minutes; mgmt-0 static without a gateway; a root password hash on both nodes and a license key on '
                'node 2; preemption and HA link encryption off; an org admin token; profiles created by API; no site '
-               'gateway template. Also run on the same pair and release: four networks with the HA link on ge-0/0/5 '
-               'and the transit link on ge-0/0/4, built by this skill from the intake to the verification' % RELEASE_BASE)
+               'gateway template. Also run on the same pair: four networks with the HA link on ge-0/0/5 '
+               'and the transit link on ge-0/0/4, built by this skill from the intake to the verification')
 
 
 def hardware_status(d):
@@ -1954,7 +1953,7 @@ def hardware_status(d):
     if a['pair'].get('icl_encryption') is True:
         add('HA link encryption (its lines and the two ha-link-encryption show commands of SKILL.md step 7.4)')
     if not release_proven(a.get('release')):
-        add('release %s (the design ran on %s)' % (_norm_release(a.get('release')), RELEASE_BASE))
+        add('release %s (the release of the design is %s)' % (_norm_release(a.get('release')), RELEASE_BASE))
     if a['site'].get('gatewaytemplate_id'):
         add('a site gateway template (the Hub Profiles are meant to take its place; SKILL.md step 4.5 checks the render)')
     if a['mist'].get('access') == 'msp-admin':
@@ -2443,7 +2442,7 @@ def render_topology_md(d, plan):
 
 
 FIXED_CONSTANTS = [
-    ('Platform', 'SRX400 pair, Junos OS Evolved 25.4X300-D30.3 (proven) or a later 25.4X300 release'),
+    ('Platform', 'SRX400 pair, Junos OS Evolved %s or a later 25.4X300 release' % RELEASE_BASE),
     ('HA form', 'MNHA hybrid, one SRG1, deployment-type hybrid, use-virtual-mac, monitor interface = the LAN interface'),
     ('Liveness', 'HA link and peer-forwarding liveness 1000 ms x 3'),
     ('Activeness probe', 'none configured (hybrid default probe toward virtual IP 1)'),

@@ -108,12 +108,12 @@ problem, and reads the Mist values again (SKILL.md step 1).
 
 **B4. Release and factory state**
 - Ask: "Which Junos release is on each firewall (on the console, `show version | no-more` prints the Junos line), and is each firewall in its factory-default state?"
-- Why: the design is proven on Junos OS Evolved 25.4X300-D30.3, the only release it has run on (managed-services dhcp and Active Leasequery come with D30), and starts from factory default (Mist does not delete chassis high-availability lines a node already has).
+- Why: the release of this design is Junos OS Evolved 25.4X300-D30.4 (managed-services dhcp and Active Leasequery come with D30), and the design starts from factory default (Mist does not delete chassis high-availability lines a node already has).
 - Default: none.
-- How to find: `show version | no-more` on the console shows `Junos: 25.4X300-D30.3-EVO`.
+- How to find: `show version | no-more` on the console shows `Junos: 25.4X300-D30.4-EVO`.
 - Validation: `check_B4(release, factory_default)`; `check_B_inventory()` (a node connected to Mist).
 - Lands in: `release`, `site_readiness.factory_default`.
-- Answers: 25.4X300-D30.3: build (proven). A later 25.4X300 release (D30.4 and on, D31 and on): build, beyond the reference design (`plan.md` names the release). Release unknown: re-ask (show version on the console). A release before D30: stop, "B4: \<release\> has no MNHA DHCP (managed-services dhcp and Active Leasequery arrive in D30). Install 25.4X300-D30.3 on the console before shipping". A D30 release older than D30.3: stop, "B4: \<release\> is older than 25.4X300-D30.3, the release this design runs on. Install 25.4X300-D30.3 on the console before shipping". Not a 25.4X300 release: stop, "B4: \<release\> is not a Junos OS Evolved 25.4X300 release for SRX400. Install 25.4X300-D30.3 on the console before shipping". Not factory default, or the node is connected to Mist: precondition, "B4: on the console, with only the console cable connected, run request system zeroize ztp-option secure-enable; keep WAN, LAN and mgmt-0 unplugged until the box is at the site" (the node reboots straight into zero touch and onboards wherever it has a DHCP server and the Internet).
+- Answers: 25.4X300-D30.4: build (the release of the reference design). A later 25.4X300 release (D30.5 and on, D31 and on): build, beyond the reference design (`plan.md` names the release). Release unknown: re-ask (show version on the console). A release before D30: stop, "B4: \<release\> has no MNHA DHCP (managed-services dhcp and Active Leasequery arrive in D30). Install 25.4X300-D30.4 on the console before shipping". A D30 release older than D30.4: stop, "B4: \<release\> is older than 25.4X300-D30.4, the release of this design. Install 25.4X300-D30.4 on the console before shipping". Not a 25.4X300 release: stop, "B4: \<release\> is not a Junos OS Evolved 25.4X300 release for SRX400. Install 25.4X300-D30.4 on the console before shipping". Not factory default, or the node is connected to Mist: precondition, "B4: on the console, with only the console cable connected, run request system zeroize ztp-option secure-enable; keep WAN, LAN and mgmt-0 unplugged until the box is at the site" (the node reboots straight into zero touch and onboards wherever it has a DHCP server and the Internet).
 
 ## P. Ports (per node)
 
@@ -229,11 +229,11 @@ other node).
 
 **V3. Prefix stability** (V1 = yes)
 - Ask: "Does ISP \<n\> keep delegating the same prefix, also after a reboot or a lost lease?"
-- Why: the /64s are static lines on 25.4X300-D30.3.
+- Why: the /64s are static lines in this design.
 - Default: none.
 - Validation: `check_V()`.
 - Lands in: `isps.<n>.prefix_stable` (`yes` | `no` | `accept-manual-update`).
-- Answers: yes: build. It can change and the customer updates the profiles when it does (`accept-manual-update`): build, beyond the reference design; a new prefix is applied as in SKILL.md step 7.7. Not answered: re-ask. It can change: stop, "V3: ISP \<n\> may change the delegated prefix. On 25.4X300-D30.3 the dynamic form (update-router-advertisement) fails (at most 3 interfaces, no route to the /64s), so the LAN /64s are static lines. Choose: IPv4 only for now, or static /64s from today's prefix and you update the profiles when the ISP changes it (answer accept-manual-update)".
+- Answers: yes: build. It can change and the customer updates the profiles when it does (`accept-manual-update`): build, beyond the reference design; a new prefix is applied as in SKILL.md step 7.7. Not answered: re-ask. It can change: stop, "V3: ISP \<n\> may change the delegated prefix. In this design the LAN /64s are static lines. Choose: IPv4 only for now, or static /64s from today's prefix and you update the profiles when the ISP changes it (answer accept-manual-update)".
 
 ## S. Site services
 
