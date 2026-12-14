@@ -99,6 +99,16 @@ class GoldenTests(unittest.TestCase):
         for n in ('1', '2'):
             self.assertEqual(B.line_count_formula(plan['derived'], n), len(cli(plan, n)))
 
+    def test_dhcp_overrides_in_the_dhcp_server_instance(self):
+        # with a hub Mist builds the LAN DHCP server in routing instance lan: the broadcast-replies line and the
+        # Active Leasequery lines sit in that instance, none at the top level
+        plan = B.build(fixture())
+        for n in ('1', '2'):
+            text = '\n'.join(cli(plan, n))
+            self.assertIn('set routing-instances lan system services dhcp-local-server overrides no-unicast-replies', text)
+            self.assertIn('set routing-instances lan system services dhcp-local-server active-leasequery peer-address', text)
+            self.assertNotIn('set system services dhcp-local-server', text)
+
     def test_template_lines_come_from_repository_files(self):
         ref = set()
         for n in ('1', '2'):
@@ -587,6 +597,7 @@ class StructureTests(unittest.TestCase):
             self.assertNotIn('lan.inet.0', text)
             self.assertIn('set protocols bgp group ICD family inet unicast rib-group ICD-RIB', text)
             self.assertIn('set system services dhcp-local-server active-leasequery peer-address', text)
+            self.assertIn('set system services dhcp-local-server overrides no-unicast-replies', text)
             self.assertNotIn('dead-peer-detection', text)
             self.assertEqual(plan['profiles'][n]['port_config']['ge-0/0/2']['vpn_paths'], {})
             self.assertNotIn('allow-to-hub', [s['name'] for s in plan['profiles'][n]['service_policies']])

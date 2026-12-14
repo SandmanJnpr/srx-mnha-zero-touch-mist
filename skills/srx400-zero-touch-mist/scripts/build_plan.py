@@ -94,7 +94,7 @@ LEASE_MAX_SECONDS = 780   # W4: a held ISP lease of at most 13 minutes keeps nod
 LEASE_PROVEN_SECONDS = 600   # the held lease the reference pair ran
 SECURITY_SERVICE_NAMES = {'idp': 'IDP', 'appid': 'AppID', 'secintel': 'SecIntel', 'geoip': 'GeoIP',
                           'url-filtering': 'URL filtering'}
-RELEASE_BASE = '25.4X300-D30.4'   # the release of the reference design (B4)
+RELEASE_BASE = '25.4X300-D30.4'   # the release of this design (B4)
 RELEASE_RE = re.compile(r'^25\.4X300-D(\d+)(\.\d+)?$')
 FACTORY_GE3_TEXT = '192.168.2.0/24'
 IPV6_SOURCES = ('none', 'isp1', 'isp2', 'both')
@@ -540,7 +540,7 @@ def release_rank(r):
 
 
 def release_proven(r):
-    """True for the release of the reference design (25.4X300-D30.4); a later 25.4X300 release builds beyond the
+    """True for the release of this design (25.4X300-D30.4); a later 25.4X300 release builds beyond the
     reference design (hardware_status()); an older one stops (check_B4())."""
     return release_rank(r) == release_rank(RELEASE_BASE)
 
@@ -2446,8 +2446,9 @@ FIXED_CONSTANTS = [
     ('HA form', 'MNHA hybrid, one SRG1, deployment-type hybrid, use-virtual-mac, monitor interface = the LAN interface'),
     ('Liveness', 'HA link and peer-forwarding liveness 1000 ms x 3'),
     ('Activeness probe', 'none configured (hybrid default probe toward virtual IP 1)'),
-    ('DHCP on MNHA', 'managed-services dhcp, Active Leasequery timeout 60 / idle-timeout 10, five dhcp-service limits, '
-                     'overrides no-unicast-replies (when the firewalls serve DHCP)'),
+    ('DHCP on MNHA', 'managed-services dhcp, five dhcp-service limits; Active Leasequery timeout 60 / idle-timeout 10 '
+                     'and overrides no-unicast-replies (when the firewalls serve DHCP): under routing-instances lan '
+                     'with a hub, under system services without'),
     ('HA link', '/30 + lo0 /32 + static route to the peer lo0; zone HA (HA link unit + lo0.0), policy allow-ha'),
     ('Steering', 'delete apply-groups apbr; forwarding instance XNODE (0/0 next-table inet.0, preference 200); '
                  'rib-group ICD-RIB; filter TO-PEER-ISP (RFC 1918, multicast and broadcast stay local); '
